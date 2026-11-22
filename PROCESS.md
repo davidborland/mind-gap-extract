@@ -92,7 +92,7 @@ To be piloted on the 109 open-access PDFs already downloaded, then run on the re
    - female + male + the non-binary, prefer-not-to-say, not-reported and other counts = total
    - minimum age ≤ mean ≤ maximum, and ages are plausible
    - a stated total matches the per-study numbers
-5. **Pilot and quality check**: the user hand-codes ~20 open-access papers as a reference set, and the extraction instructions are adjusted until they agree. Then the 10% second-reader check (step 6 above) on the full set. *A cheaper alternative is under review; see "Proposed validation design" below.*
+5. **Pilot and quality check**: superseded; see "Validation design" (adopted 2026-11-22) below.
 
 **Open decision: how the extraction step runs.**
 - *(Recommended)* A script calling the Claude API: reproducible and rerunnable, with every result logged next to its quotes, which suits a methods section. Needs an Anthropic API key in `.env` and costs per paper; check current pricing before estimating.
@@ -100,13 +100,13 @@ To be piloted on the 109 open-access PDFs already downloaded, then run on the re
 
 **Counting rules** *(decided 2026-10-13 and 2026-10-15; details in §3)*. These change the numbers, so they belong in the methods:
 1. **Multiple studies in one paper**: one row per study, with a Study number column. A separate study means **new participants**; one group doing "two experiments" is one study with two blocks. Each paper with a user study also gets a **Study 0** row: the paper-level total of unique participants it reports, with combined demographics (a copy of Study 1 for single-study papers).
-2. **Recruited vs. analyzed participants**: record the analyzed count where possible, with exclusions in the notes, and a Count basis column (recruited / analyzed / unknown) saying which one the row holds.
+2. **Recruited vs. analyzed participants**: record the analyzed count where possible, with exclusions in the notes, and a Count basis column (recruited / analyzed / unknown) saying which one the row holds. When the paper states both, the recruited count also goes in Recruited participants *(2026-11-22)*.
 3. **Pilot, expert-only and crowdsourced studies**: recorded, with a Study type column so they can be filtered. Pilots are not counted as studies in the analysis (the old coding didn't count them).
 4. **Gender vs. sex wording**: record the paper's own term (gender / sex / unclear) in a column, per the terminology rule below.
 5. **Reused studies** *(decided 2026-10-15)*: participants already counted in another paper in the dataset are recorded but not counted again (Reused from column).
 6. **Informal feedback** *(decided 2026-10-15)* counts as a user study, Study type `Informal`.
 
-### Proposed validation design *(proposed 2026-10-12; for review)*
+### Proposed validation design *(proposed 2026-10-12; superseded 2026-11-22 by the validation design below, kept for the record)*
 
 A cheaper alternative to the 10% second-reader check in item 5 above. A 10% check means hand-coding ~200 papers. The design below should take the equivalent of ~50–80 papers' worth of effort and give a finer-grained result: accuracy per field, separate precision and recall, and a measured error rate among values the models agreed on.
 
@@ -148,6 +148,50 @@ So if extraction turns out accurate, a field can stop at 40–60 checks. The sto
 
 **To decide:** whether to adopt this in place of the 10% second-reader check; which second model family (or second prompt) to use; the stopping rule's thresholds; and which fields count as "key" for the per-field audit.
 
+### Validation design *(adopted 2026-11-22; replaces the 2026-10-12 design)*
+
+Goal: as little manual review as possible, with the old hand-coded data carrying most of the argument. The claim to support is "the pipeline reproduces careful human coding", shown on the 2015–2019 papers, plus a small check that it holds for 2020+ papers and the new fields.
+
+**What changes from the 2026-10-12 design.**
+- *The old coding replaces the second model.* Agreement between the pipeline and an independent human coding is stronger evidence than agreement between two models, which make correlated mistakes. So there is no second extraction run over all 2,306 papers, and no disagreement queue from it.
+- *No new blind hand-coding for tuning.* Tuning uses old-data papers, compared against the old coding.
+- *No second human coder.* The old coding is the independent human reference.
+- *Fixed, small audit sizes* instead of per-field stopping rules.
+
+**1. Tuning (old data).** ~40 of the 326 VR 2015–2019 papers, stratified by year and type, oversampling multi-study and no-study papers. Run the pipeline, compare with the old coding, read the disagreements, adjust the prompt, repeat. Then **freeze** the prompt, model and comparison rules, and write them down before step 2. A handful of 2020+ papers are also looked at while tuning, for the new fields only; they are not used in any reported figure.
+
+**2. Main test (old data, mostly automatic).** Run the frozen pipeline on the remaining ~286 papers (~320 study rows, ~2,000 field comparisons). A script compares it with the old coding using the column mapping below and reports, with no manual work:
+- *Has user study*: agreement, kappa, and how many papers each side calls no-study.
+- *Number of studies per paper*: exact agreement. Papers whose study counts differ are reported separately and their study rows not compared field by field.
+- *Per field* (Total, Female, Male, Min/Max/Mean age, Age SD, First author, Total authors): exact agreement, counting NA-vs-NA as agreement and NA-vs-value as disagreement. Comparison rules are fixed in advance, e.g. numbers compared after normalising formatting (24.30 = 24.3), surnames after removing accents.
+
+Then the one manual step on old data: **adjudicate the disagreements**. Each one is shown with the old value, the new value and the pipeline's quote, and gets one of: pipeline right, old coding right, rule difference (e.g., recruited vs. analyzed), or ambiguous paper. At ~30–60 seconds each, 100–200 disagreements is 1–3 hours. Two ways to cut this further:
+- *Automatic rule-difference sorting* (decided 2026-11-22). The extraction also records the recruited count when a paper gives one (Recruited participants, §3), so any disagreement where the old value equals the recruited count is sorted as "rule difference" by code, without review. Same for gender counts derived from percentages (rounding).
+- *Cap with a random sample.* If there are more than ~150 disagreements, adjudicate a random 100 and extrapolate, with a confidence interval.
+
+Reported: raw agreement with the old coding (no manual input), and adjudicated accuracy (pipeline right ÷ comparisons, rule differences excluded or reported separately). A by-product is an error rate for the old coding, which the follow-up paper can mention.
+
+Agreements are taken as correct without review: a human coder and the model independently arriving at the same value is unlikely to be a shared error. *Decided 2026-11-22:* spot-check 30 random agreements to back this up (~15 minutes).
+
+**3. 2020+ audit (manual, small).** What the old data can't show: the new fields, and whether accuracy holds on newer papers and on ISMAR.
+- ~40 papers from 2020+, stratified by venue and year, including ~10 the pipeline marks as no-study. For each, read the participant section next to the pipeline's output (quotes visible) and mark each field right or wrong, and note anything missed (a study, a gender category). ~3–5 minutes each, so ~2–3 hours.
+- *Every row with a non-binary, prefer-not-to-say, not-reported or other gender count* (quote check only, ~20 seconds each). These are rare and central to the representation analysis, so checking all of them is cheap and removes doubt. If there are more than ~100, check a random 100.
+- Fields checked here only: Study type, Count basis, Gender term, Gender reported as, Age reported as, Median age, the extra gender columns, Study 0 totals, Reused from. With 40 papers the result is reported as accuracy with a confidence interval (e.g., 0 errors in 40 → error rate under ~7.5%); the paper says these fields are validated on a smaller sample.
+
+**4. Automatic checks on everything** (all 2,306 papers): quote present in the paper, gender counts sum to the total, min ≤ mean ≤ max, Study 0 consistent with the study rows, author checks (Q39). Failures first get **one automatic retry with a stronger model**; only rows that still fail, plus rows the model itself flags, go to the review file for a person to fix through the corrections file. This is error correction, not validation; its size is unknown until the pilot. The report gives the share of values with a verified quote and the number of corrections made.
+
+**Effort estimate.** Old-data adjudication 1–3 h; 2020+ audit 2–3 h; rare-gender check under 1 h; optional agreement spot-check 15 min. Total ~4–7 hours, plus the review queue from step 4. The 2026-10-12 design was ~50–80 papers' worth of review plus a disagreement queue across all papers.
+
+**Methods-section wording, roughly:** "We validated the pipeline against the hand-coded data from [previous paper] (IEEE VR 2015–2019, N = 286 held-out papers): agreement on user-study presence was X% (κ = Y), and per-field agreement ranged from A% to B%. Of the disagreements, C% were errors in the earlier coding, D% differences in counting rules and E% pipeline errors. Fields not in the earlier coding, and papers from 2020 onward, were checked by hand on a stratified sample of 40 papers (accuracy F–G%)."
+
+**Decisions needed.**
+1. ~~Adopt this in place of the 2026-10-12 design (Q25)?~~ *Adopted 2026-11-22.* This also answers Q26 (no second model), Q27 (fixed sample sizes instead of a stopping rule), Q29 (no blind review) and Q30 (no second human coder).
+2. ~~Tuning/test split: ~40 / ~286 (Q8)?~~ *Yes (2026-11-22).*
+3. ~~Record the recruited count as well as the analyzed count?~~ *Yes (2026-11-22): Recruited participants column added to §3.*
+4. ~~2020+ audit size: ~40 papers (Q31)?~~ *Yes (2026-11-22).*
+5. ~~Do the optional 30-agreement spot-check?~~ *Yes (2026-11-22).*
+6. Key fields (Q28): every old-data field is compared automatically, so "key" only matters for the 2020+ audit, which checks all fields anyway.
+
 ### Previous dataset as a test set *(proposed 2026-10-13; for review)*
 
 *Decided 2026-10-15: the re-extracted 2015–2019 data is part of the dataset, not only a test set (Q3).*
@@ -179,7 +223,7 @@ Schema mapping (old column → new column; agreed 2026-10-15). The comparison sc
 | `author.male` + `author.female` | Total authors | The sum is the author count. Author gender itself is dropped |
 | `human.subjects.study` | Has user study | `1` → Yes, `0` → No |
 | `study.number` | Study number | Old numbering starts at 1 with no Study 0, and no-study papers have `1` (two have `2`). Compare against new rows 1, 2, … only |
-| `total.participants` | Total participants | Old `0` on no-study papers = NA. Old counts are probably recruited, so compare against Count basis too |
+| `total.participants` | Total participants | Old `0` on no-study papers = NA. Old counts are probably recruited: where they differ from Total participants but equal Recruited participants, the comparison sorts it as a rule difference |
 | `females` | Female participants | |
 | `males` | Male participants | |
 | (none) | Non-binary participants | The old data has one non-binary participant in the whole dataset and no column for it. With so few, the gender comparison uses female and male only |
@@ -209,7 +253,7 @@ Fetching cost:
 5. Should the 6 rows where males + females ≠ total be investigated now, or left for the comparison to sort out? *Left for the comparison.*
 6. Was the old dataset complete for VR 2015–2019? This can be checked against Xplore's paper counts (2017 conference, with 23 papers, looks low). *To check. This happens naturally when the VR 2015–2019 metadata is fetched.* Checked 2026-10-13 against `data/index_2015-2019.csv` (fetched with `config/volumes_2015-2019.json`): all 325 old non-invited papers were found on Xplore. Journal counts match exactly every year. The conference volumes hold more because they include short papers (2015) and workshop papers (2019, pages ~1400+), which the old coding left out. That's consistent with a full-papers-only scope, not missing data. Six conference papers weren't in the old data; a collaborator checked them on 2026-10-13. Only one was a real omission: 2019 article 8798247, "Immersive Spatial Audio Reproduction…", which is **added** (326 papers). The three 2015 papers (7223465–7223467) are workshop papers, and the two 2018 ones (8446227, 8446583) are 2-page posters with bad page data on Xplore. All five stay out. Two 2019 records added to the volume later (9044162, 9044164) are probably workshop papers. One more 2018 record passes the automatic filters: 8446264, "The 2018 VGTC Virtual Reality Career Award" (front matter; Xplore `access_type` EPHEMERA, but it has an author and a normal page range). It also stays out. So `index_2015-2019.csv` (404 records) is only an intermediate step, and `index_2015-2019_test.csv` (326) is the 2015–2019 paper list. 8798247 has no old coding to compare against. It has no formal study, only "verbal feedback on four test scenes from two experienced and two untrained subjects", which raises the edge case below.
 7. Should the old `category` field (14 topics) be kept for comparing topics across the two periods, and the 2020+ papers mapped onto it? Or drop topics and use keywords only? *Keywords only, collected for the new analysis.*
-8. How many papers for tuning and how many held out for testing? Suggested: ~30–40 tuning papers (oversampling multi-study ones) and ~300 held out. *To discuss further.* Revisit later (2026-11-22).
+8. How many papers for tuning and how many held out for testing? Suggested: ~30–40 tuning papers (oversampling multi-study ones) and ~300 held out. *To discuss further.* Revisit later (2026-11-22). *Decided 2026-11-22: ~40 tuning / ~286 test, as in the validation design.*
 
 **B. Counting rules** (these change the numbers)
 
@@ -246,13 +290,13 @@ Fetching cost:
 
 **E. Validation**
 
-25. Adopt the proposed validation design in place of the 10% second-reader check?
-26. What second model family or second prompt for the agreement check?
-27. What stopping-rule thresholds? Suggested: minimum 30 checks, stop when the 95% interval is within ±5 points, maximum 100.
-28. Which fields count as key for the per-field audit?
-29. Should part of the test set be reviewed blind, without the model's answer visible? If so, how many papers?
-30. Will a second human code ~20 papers so human–human agreement can be reported?
-31. How big should the 2020+ audit be? It's needed for the new gender columns and for differences in reporting since 2019.
+25. Adopt the proposed validation design in place of the 10% second-reader check? *Superseded: the revised validation design was adopted instead (2026-11-22).*
+26. What second model family or second prompt for the agreement check? *Not needed: no second model under the adopted design (2026-11-22).*
+27. What stopping-rule thresholds? Suggested: minimum 30 checks, stop when the 95% interval is within ±5 points, maximum 100. *Not needed: fixed sample sizes under the adopted design (2026-11-22).*
+28. Which fields count as key for the per-field audit? *Moot: all old-data fields are compared automatically, and the 2020+ audit checks every field (2026-11-22).*
+29. Should part of the test set be reviewed blind, without the model's answer visible? If so, how many papers? *No (2026-11-22).*
+30. Will a second human code ~20 papers so human–human agreement can be reported? *No; the old coding serves as the independent human reference (2026-11-22).*
+31. How big should the 2020+ audit be? It's needed for the new gender columns and for differences in reporting since 2019. *Decided 2026-11-22: ~40 papers plus every row with a non-binary/other gender count (capped at a random 100).*
 
 **F. Scope and housekeeping**
 
@@ -273,7 +317,7 @@ Fetching cost:
 40. Delivered file format? *One CSV with all the data. Keywords as given, `;`-separated. Mean values exactly as reported, keeping decimals.* Proposed details: UTF-8, numbers written as text exactly as printed (so 24.30 stays 24.30). Checked 2026-10-15: 32 of the 188,872 cached keyword strings, on about ten papers, contain a `;` themselves, all garbled ACM classification strings. They're kept as given.
 41. A written old-to-new column mapping? *Yes, though it matters little: the old data has only one participant who was neither male nor female.* Added under "Previous dataset" above.
 
-Questions 1–7, 9–19, 32 and 36–41 are answered. Still open: 8 (tuning/test split), 20–31, 33–35, and the ISMAR 2026 wait date in 32.
+All questions except 21 are answered (as of 2026-11-22). Still open: 21 (model choice, deferred until the Azure endpoint exists; include non-Anthropic models) and the ISMAR 2026 wait date in 32.
 
 ## 3. Data Schema
 
@@ -299,6 +343,7 @@ Delivered as **one UTF-8 CSV** holding every venue and year. One row per study, 
 | Reused from | For a study the paper reuses from earlier work: the source paper's Article number if it's in this dataset, otherwise the citation as the paper gives it. **NA** for a new study, Study 0, or no study |
 | Total participants | Integer, for this study (unique participants for the whole paper on Study 0); **NA** if no study or count not reported |
 | Count basis | `Recruited`, `Analyzed` or `Unknown`: which count Total participants holds. `Unknown` when the paper gives one N without saying which |
+| Recruited participants | Integer: the number recruited, when the paper states it separately from the analyzed count (e.g., "30 recruited, 2 excluded"); otherwise **NA**. Lets the comparison with the old coding, which probably used recruited counts, sort recruited-vs-analyzed differences automatically *(added 2026-11-22)* |
 | Female participants | As reported by authors' own terminology; **NA** if not reported |
 | Male participants | As reported by authors' own terminology; **NA** if not reported |
 | Non-binary participants | **NA** if not reported |
@@ -327,7 +372,7 @@ Any field the paper does not report gets the literal string **NA** — never a b
 - **Informal feedback** (e.g., a few people trying the system and commenting) counts as a user study: `Has user study: Yes`, Study type `Informal`, with whatever N the paper gives.
 - **Reused studies**: when a paper reports a study from earlier work, record it as a study row with Reused from set. If the source paper is in this dataset, those participants are already counted there, so the row is left out of Study 0 and of the analysis. Otherwise (the source is outside the dataset), it's counted normally. Set Review flag until the source is confirmed (see Q14).
 - **Multiple studies in one paper**: one row per study, numbered in the order the paper presents them, with the paper's own name for each study in Study label (so an unnumbered pilot before "Study 1" is Study number 1, Study label "Pilot study", Study type `Pilot`). A separate study has **new participants**: one group doing "two experiments" is one study with two blocks, even if the paper calls them Experiment 1 and 2. Study 0 holds the paper's total of unique participants, leaving out pilots and reused studies already counted; don't add studies together to get it unless the paper says the participants were different people. A single-study paper's Study 0 copies Study 1 (unless that study is a pilot). If demographics are reported only for all studies combined, put them on Study 0, leave the study rows' demographics **NA** and flag them for review.
-- **Recruited vs. analyzed**: record the analyzed count when the paper gives it, note exclusions in Notes, and set Count basis to say which count the row holds.
+- **Recruited vs. analyzed**: record the analyzed count when the paper gives it, note exclusions in Notes, and set Count basis to say which count the row holds. If the paper also states a separate recruited count, put it in Recruited participants.
 - **Within-subjects/between-subjects or multiple conditions**: participant count = unique individuals, not condition-participation instances.
 - **No demographics reported at all** but a study clearly involved human participants: still mark `Has user study: Yes`, fill total N if available, mark gender/age fields **NA** rather than `0`.
 
