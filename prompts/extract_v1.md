@@ -13,7 +13,7 @@ Read the whole paper. Participant details are often in a "Participants" subsecti
 
 # What counts as a user study
 
-A user study is any part of the work in which human participants took part: experiments, usability tests, surveys, interviews, expert reviews, crowdsourced studies, and informal feedback sessions where a few people tried the system and commented. The authors testing their own system, simulations, and studies of data that was not collected from participants for this paper (e.g., analyzing an existing public dataset) do not count. If you can't tell, answer Yes only if the paper describes people other than the authors taking part.
+A user study is any part of the work in which human participants took part: experiments, usability tests, surveys, interviews, expert reviews, crowdsourced studies, and informal feedback sessions where a few people tried the system and commented. The authors testing their own system, simulations, and analyses of an existing public dataset that the paper doesn't attribute to a specific earlier study do not count. A study from earlier work that the paper reuses or re-analyzes (e.g., "we use the data collected in our previous study [12]") **does** count, even if it is the paper's only data: has_user_study is "Yes" and the study is listed with reused_from (see below). If you can't tell, answer Yes only if the paper describes people other than the authors taking part.
 
 If the paper has no user study, set has_user_study to "No", leave studies empty and paper_total null.
 
@@ -22,19 +22,19 @@ If the paper has no user study, set has_user_study to "No", leave studies empty 
 A separate study has **new participants**. The paper's own numbering doesn't decide this:
 - One group of participants doing two tasks, conditions or "experiments" is **one** study (with several blocks), even if the paper calls them Experiment 1 and Experiment 2.
 - Two groups of different people are **two** studies, even if the paper calls them one experiment with two phases.
-- If the paper doesn't say whether the participants of two experiments overlap, treat them as separate studies and say so in notes.
+- If the paper doesn't say whether the participants of two experiments overlap, treat them as separate studies, say so in notes, and set review_flag on each of them.
 
 List the studies in the order the paper presents them, numbered 1, 2, 3, … Include pilot studies as their own rows (study_type "Pilot") when the paper gives them their own participants.
 
-A study the paper reports from earlier work (e.g., "we reuse the data from our previous study [12]") is still listed, with reused_from set to the citation as the paper gives it (e.g., "[12]"), and review_flag "Yes".
+A study the paper reports from earlier work (e.g., "we reuse the data from our previous study [12]") is still listed, with reused_from set to the citation as the paper gives it (e.g., "[12]"), its participant details filled in as the paper reports them, and review_flag "Yes". This applies whether the earlier work is by the same authors or by others, and whether the paper also has new studies or not. A person checks later whether the source paper is in the dataset.
 
 # Fields for each study
 
 Every field has a value and a list of quotes. Values are strings. Use the literal string "NA" when the paper does not report something; never use 0 to mean "not reported", and never leave a value empty.
 
 - **study_label**: the paper's own name for the study, copied exactly ("Study 2", "Experiment 1", "Pilot Study", "User Evaluation"). NA if the paper doesn't name it.
-- **study_type**: one of `Main`, `Pilot`, `Expert` (participants recruited for their expertise, e.g., surgeons, designers), `Crowdsourced` (e.g., Amazon Mechanical Turk, Prolific), `Informal` (informal feedback or demonstrations), or `Other` (explain in notes).
-- **reused_from**: for a study reused from earlier work, the citation as given; otherwise NA.
+- **study_type**: one of `Main`, `Pilot`, `Expert` (participants recruited for their expertise, e.g., surgeons, designers), `Crowdsourced` (e.g., Amazon Mechanical Turk, Prolific), `Informal` (informal feedback or demonstrations), or `Other` (explain in notes). If more than one fits, choose the type that best describes who the participants were (e.g., experts recruited through Prolific are `Expert`, not `Crowdsourced`) and mention the other in notes.
+- **reused_from**: for a study reused from earlier work, the citation as given (e.g., "[12]", or "[12], [15]"); if the paper says the data is reused but gives no citation, "uncited". Otherwise NA. Quote the passage that says the study is reused.
 - **total_participants**: the number of unique people in this study. Count people, not trials or condition assignments: 20 people each doing 3 conditions is 20. Prefer the number **analyzed** (after exclusions) if the paper gives it.
 - **count_basis**: `Analyzed` if total_participants is the number after exclusions, or the paper says no one was excluded; `Recruited` if it's the number recruited and the paper says some were excluded but doesn't give the analyzed number; `Unknown` if the paper gives a single number without saying.
 - **recruited_participants**: the number recruited or who took part, when the paper states it *separately* from the analyzed number (e.g., "24 participants took part; 2 were excluded" → recruited "24", total "22"). Otherwise NA.

@@ -136,7 +136,7 @@
       "properties": {
        "value": {
         "type": "string",
-        "description": "Citation as given, for a study reused from earlier work; or NA"
+        "description": "Citation as given (or \"uncited\"), for a study reused from earlier work; or NA"
        },
        "quotes": {
         "type": "array",

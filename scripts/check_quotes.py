@@ -15,8 +15,14 @@ loose all count as verified; loose is reported so it can be looked at.
 
 It also checks, per study row:
     - numeric values (participants, ages) have a quote, and the number appears
-      in it ("value not in quote" is a warning: counts computed from
-      percentages, or numbers written as words, legitimately fail it);
+      in one of the field's quotes. If it doesn't, a value the prompt allows
+      to be computed is checked against the quoted numbers and marked
+      "computed": a female/male count that is the difference of two quoted
+      numbers ("20 participants, 8 female" -> male 12) or 0 with "all"/"only"
+      in the quote; a total that is the sum or difference of quoted numbers
+      ("12 women and 8 men" -> 20; "24 took part, 2 excluded" -> 22). Anything
+      else is "value not in quote", a warning (gender counts from percentages
+      are exempt);
     - verbatim fields (Study label, Other descriptors, Age reported as) appear
       in the paper themselves;
     - Study 0 values may lack a quote (they're often totals or copies), which
@@ -82,6 +88,21 @@ def numbers_in(quote):
     return {schema.to_number(t) for t in re.findall(r"\d+(?:\.\d+)?|\.\d+", s)}
 
 
+def computed_from(field, value, qs):
+    """Whether value is a count the prompt allows to be computed from the quoted numbers."""
+    v = schema.to_number(value)
+    nums = set().union(*(numbers_in(q) for q in qs))
+    if field in ("Female participants", "Male participants"):
+        if v == 0 and re.search(r"\b(all|only|exclusively|solely)\b", schema.fold(" ".join(qs))):
+            return True
+        return any(a - b == v for a in nums for b in nums if a != b)
+    if field == "Total participants":
+        if any((a - b == v and a != b) or a + b == v for a in nums for b in nums):
+            return True
+        return any(a + b + c == v for a in nums for b in nums for c in nums)
+    return False
+
+
 def load_csv(path):
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -140,15 +161,15 @@ def main():
                 if field in schema.NUMERIC_FIELDS:
                     record(row, field, value, "", "derived" if study0 else "no quote")
                 continue
+            value_detail = ""
+            if field in schema.NUMERIC_FIELDS:
+                from_pct = (field in schema.GENDER_COUNT_FIELDS
+                            and row.get("Gender reported as") in ("Percentages", "Both"))
+                if not from_pct and not any(schema.to_number(value) in numbers_in(q) for q in qs):
+                    value_detail = "computed" if computed_from(field, value, qs) else "value not in quote"
             for q in qs:
                 status = paper.find(q)
-                detail = ""
-                if field in schema.NUMERIC_FIELDS and status != "not found":
-                    from_pct = (field in schema.GENDER_COUNT_FIELDS
-                                and row.get("Gender reported as") in ("Percentages", "Both"))
-                    if schema.to_number(value) not in numbers_in(q) and not from_pct:
-                        detail = "value not in quote"
-                record(row, field, value, q, status, detail)
+                record(row, field, value, q, status, value_detail if status != "not found" else "")
 
         for field in schema.VERBATIM_FIELDS:
             value = row.get(field, schema.NA)
@@ -168,7 +189,7 @@ def main():
         by_field[r["Field"]][r["Status"]] += 1
         if r["Detail"]:
             by_field[r["Field"]][r["Detail"]] += 1
-    statuses = ["exact", "case", "loose", "not found", "no quote", "derived", "value not in quote"]
+    statuses = ["exact", "case", "loose", "not found", "no quote", "derived", "computed", "value not in quote"]
     print(f"{len(results)} values checked in {len(texts)} papers -> {out_dir / 'quote_check.csv'}")
     print(f"{'field':26s}" + "".join(f"{s:>19s}" for s in statuses))
     for field in sorted(by_field):
