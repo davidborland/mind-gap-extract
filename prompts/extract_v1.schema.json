@@ -1,0 +1,1013 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "extract_v1",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "study_inventory",
+  "has_user_study",
+  "studies",
+  "paper_total"
+ ],
+ "properties": {
+  "study_inventory": {
+   "type": "string",
+   "description": "Every study/experiment/session, who took part, and which are treated as separate studies and why"
+  },
+  "has_user_study": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "quotes"
+   ],
+   "properties": {
+    "value": {
+     "type": "string",
+     "description": "",
+     "enum": [
+      "Yes",
+      "No"
+     ]
+    },
+    "quotes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Exact passages from the paper; empty only when value is NA"
+    }
+   }
+  },
+  "studies": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "study_number",
+     "study_label",
+     "study_type",
+     "reused_from",
+     "total_participants",
+     "count_basis",
+     "recruited_participants",
+     "female_participants",
+     "male_participants",
+     "non_binary_participants",
+     "prefer_not_to_say",
+     "gender_not_reported",
+     "other_gender",
+     "other_descriptors",
+     "gender_reported_as",
+     "min_age",
+     "max_age",
+     "mean_age",
+     "median_age",
+     "age_sd",
+     "age_reported_as",
+     "gender_term",
+     "notes",
+     "review_flag",
+     "review_reason"
+    ],
+    "properties": {
+     "study_number": {
+      "type": "integer",
+      "description": "1, 2, 3, ... in the order the paper presents the studies"
+     },
+     "study_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Paper's own name for the study, verbatim; or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "study_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "",
+        "enum": [
+         "Main",
+         "Pilot",
+         "Expert",
+         "Crowdsourced",
+         "Informal",
+         "Other"
+        ]
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "reused_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Citation as given, for a study reused from earlier work; or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "total_participants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Unique participants; Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "count_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Which count total_participants is",
+        "enum": [
+         "Analyzed",
+         "Recruited",
+         "Unknown",
+         "NA"
+        ]
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "recruited_participants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Recruited count when stated separately; Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "female_participants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "male_participants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "non_binary_participants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "prefer_not_to_say": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "gender_not_reported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "other_gender": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "other_descriptors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Paper's labels for other_gender, verbatim; or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "gender_reported_as": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "",
+        "enum": [
+         "Counts",
+         "Percentages",
+         "Both",
+         "NA"
+        ]
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "min_age": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "max_age": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "mean_age": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "median_age": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "age_sd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Digits exactly as printed, or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "age_reported_as": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "Paper's age text, verbatim, passages joined with ' … '; or NA"
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "gender_term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "quotes"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "description": "",
+        "enum": [
+         "gender",
+         "sex",
+         "unclear",
+         "NA"
+        ]
+       },
+       "quotes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Exact passages from the paper; empty only when value is NA"
+       }
+      }
+     },
+     "notes": {
+      "type": "string",
+      "description": "Short free text, or NA"
+     },
+     "review_flag": {
+      "type": "string",
+      "enum": [
+       "Yes",
+       "No"
+      ]
+     },
+     "review_reason": {
+      "type": "string",
+      "description": "Why a person should check this row, or NA"
+     }
+    }
+   }
+  },
+  "paper_total": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "total_participants",
+      "count_basis",
+      "recruited_participants",
+      "female_participants",
+      "male_participants",
+      "non_binary_participants",
+      "prefer_not_to_say",
+      "gender_not_reported",
+      "other_gender",
+      "other_descriptors",
+      "gender_reported_as",
+      "min_age",
+      "max_age",
+      "mean_age",
+      "median_age",
+      "age_sd",
+      "age_reported_as",
+      "gender_term",
+      "notes",
+      "review_flag",
+      "review_reason"
+     ],
+     "properties": {
+      "total_participants": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Unique participants; Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "count_basis": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Which count total_participants is",
+         "enum": [
+          "Analyzed",
+          "Recruited",
+          "Unknown",
+          "NA"
+         ]
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "recruited_participants": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Recruited count when stated separately; Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "female_participants": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "male_participants": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "non_binary_participants": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "prefer_not_to_say": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "gender_not_reported": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "other_gender": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "other_descriptors": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Paper's labels for other_gender, verbatim; or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "gender_reported_as": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "",
+         "enum": [
+          "Counts",
+          "Percentages",
+          "Both",
+          "NA"
+         ]
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "min_age": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "max_age": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "mean_age": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "median_age": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "age_sd": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Digits exactly as printed, or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "age_reported_as": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "Paper's age text, verbatim, passages joined with ' … '; or NA"
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "gender_term": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "value",
+        "quotes"
+       ],
+       "properties": {
+        "value": {
+         "type": "string",
+         "description": "",
+         "enum": [
+          "gender",
+          "sex",
+          "unclear",
+          "NA"
+         ]
+        },
+        "quotes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Exact passages from the paper; empty only when value is NA"
+        }
+       }
+      },
+      "notes": {
+       "type": "string",
+       "description": "Short free text, or NA"
+      },
+      "review_flag": {
+       "type": "string",
+       "enum": [
+        "Yes",
+        "No"
+       ]
+      },
+      "review_reason": {
+       "type": "string",
+       "description": "Why a person should check this row, or NA"
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Only for papers with two or more non-pilot studies; otherwise null"
+  }
+ }
+}
