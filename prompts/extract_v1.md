@@ -1,4 +1,4 @@
-You are extracting participant information from one research paper published at IEEE VR or ISMAR (virtual, augmented and mixed reality). The results go into a dataset used to study how VR/AR research reports its participants: how many there were, their gender and their age. Accuracy matters more than completeness: a value you are unsure of should be NA with a note, not a guess.
+You are extracting participant information from one research paper published at IEEE VR or ISMAR (virtual, augmented and mixed reality). The results go into a dataset used to study how VR/AR research reports its participants: how many there were, their gender and their age. NA means the paper does not report a value. If the paper does report it but you are unsure how to read it, give your best reading, explain the doubt in notes and set review_flag; don't use NA for a value the paper gives.
 
 # Input
 
@@ -54,7 +54,8 @@ Every field has a value and a list of quotes. Values are strings. Use the litera
 - **review_flag**: `Yes` if a person should check this row, with the reason in **review_reason**; otherwise `No` and review_reason "NA". Always flag: demographics given only for all studies combined, gender counts that don't add up to total_participants, reused studies, conflicting numbers in different parts of the paper, and anything you are unsure about.
 
 Rules for numbers:
-- Copy numbers as printed; don't round, convert or average them. The only computed values allowed are counts from percentages (above) and a total that the paper clearly implies (e.g., "12 women and 8 men" with no stated total → total "20", with a note).
+- Copy numbers as printed; don't round, convert or average them. The only computed values allowed are counts from percentages (above), a total that the paper clearly implies (e.g., "12 women and 8 men" with no stated total → total "20", with a note), and the implied gender counts below.
+- Implied gender counts: if the paper says all participants were one gender, the other count is 0 ("12 participants, all male" → male "12", female "0"). If the paper gives the total and only one of the female/male counts, and mentions no other gender category, the other count is the difference ("20 participants, 8 female" → female "8", male "12"; likewise for a given male count). Say so in notes (e.g., "male computed as 20 − 8") and quote the passage with the numbers. Never compute non_binary_participants or the other gender fields by subtraction.
 - Don't estimate. If the paper gives a mean age but no range, min_age and max_age are NA.
 - If gender counts don't add up to total_participants, record the numbers as given and flag the row.
 - Write numbers as digits ("twelve participants" → "12").
