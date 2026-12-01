@@ -30,6 +30,8 @@ Comparison rules (fixed before scoring; see PROCESS.md):
 Outputs in --out (default: <dataset dir>/compare_<split>/):
     summary.txt          agreement figures (also printed)
     per_field.csv        agreement by field
+    comparisons.csv      every comparison, agreements included (review.py draws
+                         the agreement spot-check from it)
     adjudication.csv     one line per disagreement, with the quote, and blank
                          Adjudication / Adjudicator notes columns to fill in
                          (pipeline right / old right / rule difference / ambiguous)
@@ -238,6 +240,8 @@ def main():
         field_rows.append({"Field": field, "Compared": n, **{o: c[o] for o in outcomes},
                            "Agreement %": f"{100 * c['agree'] / n:.1f}"})
     write_csv(out / "per_field.csv", field_rows, ["Field", "Compared", *outcomes, "Agreement %"])
+    write_csv(out / "comparisons.csv", lines,
+              ["Article number", "Study number", "Field", "Old", "New", "Outcome", "Quote"])
 
     adjud = [dict(ln, **{"Adjudication": "", "Adjudicator notes": ""})
              for ln in lines if ln["Outcome"] != "agree"]
