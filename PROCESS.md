@@ -268,6 +268,28 @@ Fetching cost:
 
 20. Should extraction run as a script calling the Claude API (recommended) or through subagents? Running it through the API needs an API key in `.env`. *Decided 2026-11-22: a script calling models on Azure (Microsoft Foundry for Claude).* All final processing is done by code and model calls on Azure, including the author checks (Q39); ad-hoc checks run during planning are exploratory only. Foundry can host batch deployments (the user has used them before; batch typically gives a ~50% discount, so cost estimates at list price are an upper bound). Anthropic's own documentation lists its Message Batches API as unavailable on Foundry, so whether batch covers Claude models, or only some model families, is to be checked against the model list when the deployment is set up. Claude on Foundry has no server-side refusal fallbacks (the SDK's client-side fallback middleware is used instead). Structured outputs and prompt caching work. The user will supply the Foundry endpoint and key (not yet available as of 2026-11-22).
 21. Which model(s), and what budget? Current pricing still needs checking. *Under discussion 2026-11-22; deferred.* Candidates should include non-Anthropic models available on Azure, not only Claude. Choose by a pilot on the tuning papers: field-level accuracy against the reference coding vs. cost per paper. A model from another family is also a natural second model for the agreement check (Q26).
+    - *Candidate list (compiled 2026-12-01, before the Azure account exists).* Prices are per million input / output tokens. Anthropic prices are Anthropic's list rates, which Foundry also charges; the rest come from third-party pricing blogs that partly disagree, so all names and prices are to be confirmed against the actual Foundry catalog and Microsoft's pricing page.
+
+      | Model | Maker | Price (in / out) | Role |
+      |---|---|---|---|
+      | GPT-6.1 Sol | OpenAI | $2 / $10 | Main candidate (`azure-openai` provider) |
+      | GPT-6 Astra | OpenAI | $10 / $50 | Stronger option / retry model |
+      | GPT-6 Luna | OpenAI | $0.10 / $0.50 | Cheap baseline |
+      | GPT-5.6 Terra, GPT-5.5 | OpenAI | ~$2 / $12, $5 / $30 | Previous generation; fallback if newer models aren't in the region |
+      | Claude Sonnet 5.5 | Anthropic | $2 / $10 | Main candidate (`foundry-claude` provider) |
+      | Claude Opus 5.5 | Anthropic | $4 / $20 | Stronger option / retry model |
+      | Claude Haiku 5.5 | Anthropic | $0.10 / $0.50 | Cheap baseline |
+      | Claude Fable 5.2 | Anthropic | $8 / $40 | Most capable; retry step at most |
+      | MAI-Thinking-1 | Microsoft | unknown | Include if it supports strict JSON-schema output |
+      | Grok 4.1 Fast, Mistral Large, Llama, DeepSeek | xAI, Mistral, Meta, DeepSeek | Grok ~$0.20 / $0.50; Mistral Large ~$0.50 / $1.50 | Only if they enforce a JSON schema strictly (unconfirmed) |
+
+      Full-run cost estimate: ~30M input tokens of paper text plus ~5–12M output tokens (thinking included), so ~$100–200 for the $2 / $10 models and ~$220–350 for Opus 5.5. Azure reportedly offers OpenAI models a batch/Flex tier at half price; Claude on Foundry has no batch option as far as known.
+
+      Proposed tuning comparison (~$15–25 on the 40 tuning papers): GPT-6.1 Sol and Claude Sonnet 5.5 as the main same-price pair, GPT-6 Astra or Claude Opus 5.5 as the stronger option, GPT-6 Luna or Claude Haiku 5.5 as a cheap baseline, and MAI-Thinking-1 if it qualifies. Choose on agreement with the old coding and quote fidelity first, then cost.
+
+      Selection criteria beyond cost: strict JSON-schema output (required); quote fidelity (`check_quotes.py` verified share); rates of invalid output, refusals and truncation; room for long outputs on multi-study papers; a pinned model version that stays available through the paper's review, and its retirement date; per-minute token quotas and batch availability; and whether the model runs on Microsoft's servers or its maker's (to check against the IEEE Full-Text API terms).
+
+      To check once the account exists: which of these the deployment offers, strict-schema support, quotas, and hosting.
 22. Should the abstract be passed to the model too? The XML has no abstract, but the cached metadata does, and abstracts often state N. *Yes (2026-11-22).*
 23. Should the step-by-step plan above (steps 1–2) be rewritten to work from `data/fulltext/*.xml`? It still describes converting PDFs with PyMuPDF. *Yes, work from the XML (2026-11-22).* *Plan rewritten 2026-12-01 (§2, steps 3–6).* Size measured 2026-11-22: 2,306 files; with markup stripped, median ~51K characters (~13K tokens), max ~72K; ~116M characters in all (~30–40M tokens).
 24. Should the keyword search that narrows each paper to its participant passages stay, or should the model read the whole paper? *Decided 2026-11-22: the model reads the whole paper (cleaned text from the XML, keeping section headings, tables and captions, dropping math markup) plus the abstract. Keyword search is used only for checking: each extracted value carries a quote, and code confirms the quote appears in the paper.*
